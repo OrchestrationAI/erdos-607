@@ -14,11 +14,42 @@ public import Mathlib.Tactic.NormNum
 
 public section
 
+/-! Erdős 607. For n ≥ 1, the number of distinct sets of line sizes attainable by n points in the real plane is strictly less than exp(2√(An)), where A = π²/12 + (log 2)²/2. A line size counts points on a line containing at least two points. Each size is counted once, regardless of how many lines have that size. -/
+
 open Finset Real
 
-/- A finite packing argument for Erdős 607. Each index is a distinct block size.
-   At depth d a block may have lost at most d points. -/
 namespace Profile607
+
+/-- Constant in the exponential upper bound. -/
+noncomputable def A : ℝ := π^2/12+(log 2)^2/2
+
+/-- A vertical line x = a or a nonvertical line y = a*x + b. -/
+inductive Line where
+  | vert (a : ℝ)
+  | graph (a b : ℝ)
+
+/-- A point in the real affine plane. -/
+abbrev Point := ℝ × ℝ
+/-- Incidence with a vertical line or the graph of an affine function. -/
+def onLine (p : Point) : Line → Prop
+  | .vert a => p.1 = a
+  | .graph a b => p.2 = a*p.1 + b
+
+noncomputable section
+open scoped Classical
+/-- Points of P on the line L. -/
+def trace (P : Finset Point) (L : Line) := P.filter (fun p => onLine p L)
+
+/-- All distinct sizes of lines through at least two points of P. -/
+def spectrum (P : Finset Point) : Finset ℕ :=
+  (Ico 1 (P.card+1)).filter fun k => 2 ≤ k ∧ ∃ L, (trace P L).card = k
+
+/-- The family of all realizable multiplicity sets on n points. -/
+def profiles (n : ℕ) : Finset (Finset ℕ) :=
+  (Ico 1 (n+1)).powerset.filter (fun s => ∃ P : Finset Point, P.card = n ∧ spectrum P = s)
+
+end
+
 variable {α : Type*} [DecidableEq α]
 
 theorem peel (s : Finset ℕ) (P : Finset α) (B : ℕ → Finset α) (d : ℕ)
@@ -308,7 +339,6 @@ lemma discount (n : ℕ) (T : Finset ℕ) (h : ℝ) (hp : 0 < h)
   change (d*(log 2)+_) * h ≤ _
   nlinarith [sq_nonneg (d-h*log 2)]
 
-noncomputable def A : ℝ := π^2/12+(log 2)^2/2
 
 theorem improved_strict (n : ℕ) (hn : 0 < n) (F : Finset (Finset ℕ))
     (hsub : ∀ s ∈ F, s ⊆ Ico 2 (n+1))
@@ -382,16 +412,6 @@ theorem blocks_strict (n : ℕ) (hn : 0 < n) (F : Finset (Finset ℕ))
       (fun i hi j hj => hlin i (ht hi) j (ht hj))
     simpa [hP] using cost
 
-/-- A vertical line x = a or a nonvertical line y = a*x + b. -/
-inductive Line where
-  | vert (a : ℝ)
-  | graph (a b : ℝ)
-
-abbrev Point := ℝ × ℝ
-def onLine (p : Point) : Line → Prop
-  | .vert a => p.1 = a
-  | .graph a b => p.2 = a*p.1 + b
-
 lemma unique_inter {L M : Line} (hne : L ≠ M) {p q : Point}
     (hp : onLine p L) (hp' : onLine p M) (hq : onLine q L) (hq' : onLine q M) :
     p = q := by
@@ -411,12 +431,6 @@ lemma unique_inter {L M : Line} (hne : L ≠ M) {p q : Point}
 
 noncomputable section
 open scoped Classical
-def trace (P : Finset Point) (L : Line) := P.filter (fun p => onLine p L)
-
-/-- All distinct sizes of lines through at least two points of P. -/
-def spectrum (P : Finset Point) : Finset ℕ :=
-  (Ico 1 (P.card+1)).filter fun k => 2 ≤ k ∧ ∃ L, (trace P L).card = k
-
 theorem total (P : Finset Point) : ∑ k ∈ spectrum P, k ≤ 2 * P.card := by
   have existsLine : ∀ k : ℕ, ∃ L : Line, k ∈ spectrum P → (trace P L).card = k := by
     intro k
@@ -445,10 +459,6 @@ theorem mem_spectrum (P : Finset Point) (k : ℕ) :
   rintro ⟨hk,L,hL⟩
   have le : (trace P L).card ≤ P.card := card_le_card (filter_subset _ _)
   exact mem_filter.mpr ⟨mem_Ico.mpr ⟨by omega, by omega⟩,hk,L,hL⟩
-
-/-- The family of all realizable multiplicity sets on n points. -/
-def profiles (n : ℕ) : Finset (Finset ℕ) :=
-  (Ico 1 (n+1)).powerset.filter (fun s => ∃ P : Finset Point, P.card = n ∧ spectrum P = s)
 
 theorem mem_profiles (n : ℕ) (s : Finset ℕ) :
     s ∈ profiles n ↔ ∃ P : Finset Point, P.card = n ∧ spectrum P = s := by
