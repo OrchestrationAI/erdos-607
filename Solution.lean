@@ -398,6 +398,7 @@ theorem blocks_strict (n : ℕ) (hn : 0 < n) (F : Finset (Finset ℕ))
       P.card = n ∧ (∀ k ∈ s, 2 ≤ k ∧ B k ⊆ P ∧ (B k).card = k) ∧
       (∀ i ∈ s, ∀ j ∈ s, i ≠ j → (B i ∩ B j).card ≤ 1)) :
     (F.card : ℝ) < exp (2*√(A*(n:ℝ))) := by
+  change ((profiles n).card : ℝ) < exp (2*√(A*(n:ℝ)))
   apply improved_strict n hn
   · intro s hs k hk
     obtain ⟨P, B, hP, hw, _⟩ := realized s hs
@@ -491,7 +492,7 @@ theorem cost_plane (P : Finset Point) (t : Finset ℕ) (ht : t ⊆ spectrum P) :
   simpa using h
 
 theorem erdos_607_strict (n : ℕ) (hn : 0 < n) :
-    ((profiles n).card : ℝ) < exp (2*√(A*(n:ℝ))) := by
+    ((profiles n).card : ℝ) < exp (2*√((π^2/12 + (log 2)^2/2)*(n:ℝ))) := by
   apply improved_strict n hn
   · intro s hs
     obtain ⟨P,rfl,rfl⟩ := (mem_profiles n s).mp hs
@@ -515,7 +516,7 @@ noncomputable def ratio (n : ℕ) := log ((profiles n).card : ℝ) / √(n:ℝ)
 
 theorem ratio_lt (n : ℕ) (hn : 0 < n) : ratio n < 2*√A := by
   have ha : 0 < A := by unfold A; positivity
-  have h := erdos_607_strict n hn
+  have h : ((profiles n).card : ℝ) < exp (2*√(A*(n:ℝ))) := erdos_607_strict n hn
   rw [Real.sqrt_mul ha.le, ← mul_assoc] at h
   unfold ratio
   apply (div_lt_iff₀ (by positivity : 0 < √(n:ℝ))).mpr
