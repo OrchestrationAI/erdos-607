@@ -20,9 +20,6 @@ open Finset Real
 
 namespace Profile607
 
-/-- Constant in the exponential upper bound. -/
-noncomputable def A : ℝ := π^2/12+(log 2)^2/2
-
 /-- A vertical line x = a or a nonvertical line y = a*x + b. -/
 inductive Line where
   | vert (a : ℝ)
@@ -49,7 +46,7 @@ def profiles (n : ℕ) : Finset (Finset ℕ) :=
   (Ico 1 (n+1)).powerset.filter (fun s => ∃ P : Finset Point, P.card = n ∧ spectrum P = s)
 
 theorem erdos_607_strict (n : ℕ) (hn : 0 < n) :
-    ((profiles n).card : ℝ) < exp (2*√(A*(n:ℝ))) := by
+    ((profiles n).card : ℝ) < exp (2*√((π^2/12 + (log 2)^2/2)*(n:ℝ))) := by
   sorry
 
 end
