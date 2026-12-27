@@ -490,7 +490,7 @@ theorem cost_plane (P : Finset Point) (t : Finset ℕ) (ht : t ⊆ spectrum P) :
       exact unique_inter diff hp.1.2 hp.2.2 hq.1.2 hq.2.2)
   simpa using h
 
-theorem erdos_607_strict (n : ℕ) (hn : 0 < n) :
+theorem profile_bound (n : ℕ) (hn : 0 < n) :
     ((profiles n).card : ℝ) < exp (2*√((π^2/12 + (log 2)^2/2)*(n:ℝ))) := by
   change ((profiles n).card : ℝ) < exp (2*√(A*(n:ℝ)))
   apply improved_strict n hn
@@ -502,9 +502,56 @@ theorem erdos_607_strict (n : ℕ) (hn : 0 < n) :
     obtain ⟨P,rfl,rfl⟩ := (mem_profiles n s).mp hs
     exact cost_plane P
 
+/-- Count the distinct sets of line sizes on n real points. The two alternatives
+are the vertical lines and graphs of affine functions. -/
+theorem erdos_607_strict (n : ℕ) (hn : 0 < n) :
+    let sizes := fun P : Finset (ℝ × ℝ) =>
+      (Ico 1 (P.card+1)).filter fun k => 2 ≤ k ∧
+        ((∃ a : ℝ, (P.filter fun p => p.1 = a).card = k) ∨
+         (∃ a b : ℝ, (P.filter fun p => p.2 = a*p.1 + b).card = k))
+    let sets := (Ico 1 (n+1)).powerset.filter fun s =>
+      ∃ P : Finset (ℝ × ℝ), P.card = n ∧ sizes P = s
+    (sets.card : ℝ) < exp (2*√((π^2/12 + (log 2)^2/2)*(n:ℝ))) := by
+  intro sizes sets
+  have same (P : Finset (ℝ × ℝ)) : sizes P = spectrum P := by
+    have hv (a : ℝ) : (P.filter fun p => p.1 = a) = trace P (.vert a) := by
+      unfold trace
+      apply Finset.filter_congr
+      intro p _
+      rfl
+    have hg (a b : ℝ) : (P.filter fun p => p.2 = a*p.1 + b) = trace P (.graph a b) := by
+      unfold trace
+      apply Finset.filter_congr
+      intro p _
+      rfl
+    unfold sizes spectrum
+    apply Finset.filter_congr
+    intro k _
+    apply and_congr_right
+    intro _
+    constructor
+    · rintro (⟨a, ha⟩ | ⟨a, b, hab⟩)
+      · exact ⟨.vert a, by rw [← hv]; exact ha⟩
+      · exact ⟨.graph a b, by rw [← hg]; exact hab⟩
+    · rintro ⟨L, hL⟩
+      cases L with
+      | vert a => exact Or.inl ⟨a, by rw [hv]; exact hL⟩
+      | graph a b => exact Or.inr ⟨a, b, by rw [hg]; exact hL⟩
+  have hs : sets = profiles n := by
+    unfold sets profiles
+    apply Finset.filter_congr
+    intro s _
+    constructor
+    · rintro ⟨P, hp, e⟩
+      exact ⟨P, hp, (same P).symm.trans e⟩
+    · rintro ⟨P, hp, e⟩
+      exact ⟨P, hp, (same P).trans e⟩
+  rw [hs]
+  exact profile_bound n hn
+
 theorem erdos_607 (n : ℕ) (hn : 0 < n) :
     ((profiles n).card : ℝ) ≤ exp (2*√(A*(n:ℝ))) := by
-  exact (erdos_607_strict n hn).le
+  exact (profile_bound n hn).le
 
 end
 
@@ -516,7 +563,7 @@ noncomputable def ratio (n : ℕ) := log ((profiles n).card : ℝ) / √(n:ℝ)
 
 theorem ratio_lt (n : ℕ) (hn : 0 < n) : ratio n < 2*√A := by
   have ha : 0 < A := by unfold A; positivity
-  have h : ((profiles n).card : ℝ) < exp (2*√(A*(n:ℝ))) := erdos_607_strict n hn
+  have h : ((profiles n).card : ℝ) < exp (2*√(A*(n:ℝ))) := profile_bound n hn
   rw [Real.sqrt_mul ha.le, ← mul_assoc] at h
   unfold ratio
   apply (div_lt_iff₀ (by positivity : 0 < √(n:ℝ))).mpr
