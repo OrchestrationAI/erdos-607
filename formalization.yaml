@@ -1,0 +1,52 @@
+version: v0.4
+project:
+  name: "Erdős 607 — A strict upper bound for planar line-size sets"
+  description: >-
+    For n ≥ 1, the number of distinct sets of line sizes attainable by n points in the real plane is strictly less than exp(2√(An)), where A = π²/12 + (log 2)²/2. A line size counts points on a line containing at least two points. Each size is counted once, regardless of how many lines have that size.
+  authors: [C. M. Hong]
+  responsible_maintainers: [C. M. Hong]
+  license: CC-BY-4.0
+classification:
+  arxiv: [math.CO]
+  msc2020: ["52C10"]
+sources:
+  - title: "Erdős Problem 607: A Short, Lean-Verified Proof by Removing the Largest Line"
+    authors: [C. M. Hong]
+    type: paper
+    id: 10.5281/zenodo.25678747
+    location: https://doi.org/10.5281/zenodo.25678747
+    relationship: formalizes
+    license: CC-BY-4.0
+    author_endorsement: participated
+  - title: "Extremal problems in discrete geometry"
+    authors: ["E. Szemerédi","W. T. Trotter, Jr."]
+    type: paper
+    location: https://trotter.math.gatech.edu/papers/38.pdf
+    relationship: background
+  - title: Erdős Problem 607
+    location: https://www.erdosproblems.com/607
+    relationship: background
+related_formalizations:
+  - id: https://zenodo.org/records/25678747
+    relationship: adapts
+    note: Solution.lean adapts Profile607.lean from the author's supplement to Lean modules.
+  - id: https://github.com/plby/lean-proofs/blob/8822f7ddef30fadbd92e1c6ab4ed897af356af5e/src/latest/ErdosProblems/Erdos607.lean
+    relationship: other
+    note: Earlier formalization cited in the paper for comparison. No code dependency.
+status:
+  scope: >-
+    The comparison covers the strict upper bound only. The matching asymptotic lower bound and optimality in the paper use S. Manyama’s realization theorem and remain in the Zenodo supplement.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+automation:
+  methods:
+    - method: agent
+      framework: Orchestration AI
+      models: [Orly AI, OpenAI Codex]
+      tool_setup: Lean 4, Mathlib and AI assistance from Orchestration AI, Orly AI, Anthropic and OpenAI.
+  notes: >-
+    C. M. Hong directed the work. AI tools assisted with proofs, literature searches, computation and drafting. OpenAI Codex prepared the module adaptation and comparator files. Individual roles by lemma were not recorded.
+review:
+  status: self-assessed
+  notes: The source archive records the original Lean checks. The Challenge uses placeholders for comparison only. See the workflow for checks of this adaptation.
