@@ -398,7 +398,6 @@ theorem blocks_strict (n : ℕ) (hn : 0 < n) (F : Finset (Finset ℕ))
       P.card = n ∧ (∀ k ∈ s, 2 ≤ k ∧ B k ⊆ P ∧ (B k).card = k) ∧
       (∀ i ∈ s, ∀ j ∈ s, i ≠ j → (B i ∩ B j).card ≤ 1)) :
     (F.card : ℝ) < exp (2*√(A*(n:ℝ))) := by
-  change ((profiles n).card : ℝ) < exp (2*√(A*(n:ℝ)))
   apply improved_strict n hn
   · intro s hs k hk
     obtain ⟨P, B, hP, hw, _⟩ := realized s hs
@@ -493,6 +492,7 @@ theorem cost_plane (P : Finset Point) (t : Finset ℕ) (ht : t ⊆ spectrum P) :
 
 theorem erdos_607_strict (n : ℕ) (hn : 0 < n) :
     ((profiles n).card : ℝ) < exp (2*√((π^2/12 + (log 2)^2/2)*(n:ℝ))) := by
+  change ((profiles n).card : ℝ) < exp (2*√(A*(n:ℝ)))
   apply improved_strict n hn
   · intro s hs
     obtain ⟨P,rfl,rfl⟩ := (mem_profiles n s).mp hs
